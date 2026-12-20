@@ -6,7 +6,7 @@
   "url": "https://whatsit.curiouslymade.dev/",
   "hub": "https://curiouslymade.dev/",
   "repo": "https://github.com/curiouslymade/whatsit",
-  "sourceLink": false,
+  "sourceLink": true,
   "indexed": false,
   "themeColor": "#3b2244",
   "backgroundColor": "#ebe3d5",

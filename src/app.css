@@ -122,7 +122,7 @@ body:has(.shell) { padding-bottom: 0; }
   color: var(--ink-muted); font-family: var(--font-sans); font-size: 12px; line-height: 18px; white-space: nowrap;
 }
 .sidebar__input:not(:placeholder-shown) ~ .sidebar__kbd, .sidebar__input:focus ~ .sidebar__kbd { display: none; }
-@media (hover: none) { .sidebar__kbd { display: none; } }
+@media (hover: none), (pointer: coarse) { .sidebar__kbd { display: none; } }
 .sidebar__input:hover { border-color: var(--line-strong); }
 .sidebar__scroll { flex: 1; overflow-y: auto; padding: 0 var(--space-3) 120px; }
 .sidebar__top { display: grid; gap: 2px; padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
@@ -585,7 +585,10 @@ textarea.control__input--grow { display: block; resize: none; overflow: hidden; 
   /* On a tablet or a phone, the list goes across the top of the screen: the search, then a strip of names. */
   .shell { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
-  .sidebar__bar { padding: var(--space-3) 132px var(--space-2) var(--space-4); }
+  .sidebar__bar { padding: var(--space-3) 176px var(--space-2) var(--space-4); }
+  /* Source shows only its icon here, so that the search keeps its room. Screen readers still read "Source". */
+  .site-links__link:has(.site-links__text) { padding: 4px 10px; }
+  .site-links__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .sidebar__collapse, .sidebar__rail-search { display: none; }
   .sidebar__scroll { display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-3) var(--space-2); overflow-x: auto; overflow-y: hidden; }
   .sidebar__top, .sidebar__group, .sidebar__list { display: contents; }
