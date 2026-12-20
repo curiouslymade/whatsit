@@ -7,7 +7,7 @@
   "hub": "https://curiouslymade.dev/",
   "repo": "https://github.com/curiouslymade/whatsit",
   "sourceLink": true,
-  "indexed": false,
+  "indexed": true,
   "themeColor": "#3b2244",
   "backgroundColor": "#ebe3d5",
   "services": {
