@@ -1,0 +1,623 @@
+/* Styles for this app only. Use the tokens in tokens.css. */
+
+/* Corners, buttons, fields and cards are the same as in Echoform and Tracks by(ear). */
+:root { --r-item: 8px; --r-control: 10px; --r-card: 12px; }
+body { background-image: url("/images/grain.svg"); }
+/* The space for the dock is inside the main area, not under the page, so the list on the left runs
+   to the bottom of the page. */
+body:has(.shell) { padding-bottom: 0; }
+
+/* Faint drawings of interface parts behind the page, as in Echoform and Tracks by(ear).
+   They fade out at the top and the bottom. src/backdrop.js moves them slowly as the page scrolls. */
+:root { --tint: linear-gradient(90deg, #4b2236, #173f47 50%, #58291b); }
+:root[data-theme="night"] { --tint: linear-gradient(90deg, #e39ac0, #8fd3da 50%, #f09a74); }
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent 40px, #000 220px, #000 calc(100% - 140px), transparent); mask-image: linear-gradient(180deg, transparent 40px, #000 220px, #000 calc(100% - 140px), transparent); }
+.backdrop__tint { position: absolute; inset: 0; background: var(--tint); opacity: 0.05; }
+.backdrop__motifs { position: absolute; top: 0; left: 0; right: 0; bottom: -430px; background: var(--heading-ink); opacity: 0.1; will-change: transform; -webkit-mask: url("/images/motifs.svg") center top / 540px 430px repeat; mask: url("/images/motifs.svg") center top / 540px 430px repeat; }
+
+/* Links to the hub (and later the source code), top right, as in Echoform and Tracks by(ear) */
+.site-links { position: fixed; top: var(--space-4); right: var(--space-4); z-index: 30; display: flex; gap: var(--space-1); padding: 4px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); }
+.site-links__link { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: var(--radius-pill); font: 500 13px/20px var(--font-sans); color: var(--ink-muted); text-decoration: none; transition: background-color 150ms ease-out, color 150ms ease-out; }
+.site-links__link:hover { background: var(--surface-hover); color: var(--ink); }
+.site-links__icon { display: flex; }
+.site-links__icon svg { width: 16px; height: 16px; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.kicker { margin: 0 0 var(--space-2); color: var(--terracotta-ink); font-size: 16px; font-weight: 500; }
+
+/* Page buttons. The examples have their own styles. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+}
+.btn--primary { border-color: var(--terracotta); background: var(--terracotta); color: var(--on-terracotta); }
+.btn--primary:hover { border-color: var(--terracotta-hover); background: var(--terracotta-hover); }
+.btn--secondary { background: transparent; color: var(--ink); }
+.btn--secondary:hover { background: var(--surface-hover); border-color: var(--line-strong); }
+.btn--text { height: 40px; border: 0; padding: 0 var(--space-2); background: transparent; color: var(--terracotta-ink); text-decoration: underline; text-underline-offset: 3px; }
+.btn--text:hover { text-decoration-thickness: 2px; }
+.btn--icon { padding: 0 var(--space-4); }
+
+/* Scroll bars: thin, rounded and in the colours of the page, in every scroll area, with no arrow
+   buttons. Chrome, Edge and Safari use the ::-webkit-scrollbar rules. Firefox uses scrollbar-color.
+   Do not set scrollbar-width or scrollbar-color elsewhere: in Chrome they turn off these rules. */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transparent; }
+}
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--ink) 28%, transparent) padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--ink) 45%, transparent); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* A small square button with an icon only. */
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid transparent; border-radius: var(--r-item); background: transparent; color: var(--ink-muted); cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out; }
+.icon-btn:hover { background: var(--surface-hover); color: var(--ink); }
+.icon-btn[aria-expanded="true"] { border-color: var(--line); background: var(--ground); color: var(--heading-ink); }
+
+/* One frame for both views: the list on the left, and the main area on the right. */
+.app.gallery { max-width: none; padding: 0; }
+.shell { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100dvh; }
+.shell__main { min-width: 0; }
+
+/* The list on the left */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.sidebar__bar { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-5) var(--space-3) var(--space-3) var(--space-4); }
+.sidebar__search { position: relative; flex: 1; min-width: 0; }
+.sidebar__collapse, .sidebar__rail-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--r-item); background: transparent; color: var(--ink-muted); cursor: pointer; }
+.sidebar__collapse:hover, .sidebar__rail-btn:hover { background: var(--surface-hover); color: var(--ink); }
+.sidebar__rail-search { display: none; }
+.sidebar__search-icon { position: absolute; left: 12px; top: 11px; display: flex; color: var(--ink-muted); pointer-events: none; }
+.sidebar__input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--space-3) 0 38px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+}
+.sidebar__input::placeholder { color: var(--ink-muted); }
+/* The Ctrl F hint at the right end of the search box. It shows only while the box is empty and
+   not in use, and not on touch screens, which have no keyboard shortcut. */
+.sidebar__kbd {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none;
+  padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-sunken);
+  color: var(--ink-muted); font-family: var(--font-sans); font-size: 12px; line-height: 18px; white-space: nowrap;
+}
+.sidebar__input:not(:placeholder-shown) ~ .sidebar__kbd, .sidebar__input:focus ~ .sidebar__kbd { display: none; }
+@media (hover: none) { .sidebar__kbd { display: none; } }
+.sidebar__input:hover { border-color: var(--line-strong); }
+.sidebar__scroll { flex: 1; overflow-y: auto; padding: 0 var(--space-3) 120px; }
+.sidebar__top { display: grid; gap: 2px; padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
+.sidebar__group { margin-top: var(--space-5); }
+.sidebar__group[hidden], .sidebar__list li[hidden] { display: none; }
+/* Group headings in the display font, the same as the headings on the page, so they do not look like the items. */
+.sidebar__title { margin: 0 0 var(--space-1); padding: 0 var(--space-3); font-family: var(--font-display); font-size: 24px; line-height: 32px; color: var(--heading-ink); letter-spacing: 0.01em; }
+.sidebar__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.sidebar__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 38px;
+  padding: 0 var(--space-3);
+  border-radius: var(--r-item);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.sidebar__item:hover { background: var(--surface-hover); }
+button.sidebar__item { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+button.sidebar__item:hover { background: var(--surface-hover); }
+.sidebar__item[aria-current="page"] { background: var(--ground); color: var(--heading-ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
+.sidebar__icon { display: flex; color: var(--ink-muted); }
+.sidebar__item[aria-current="page"] .sidebar__icon { color: var(--heading-ink); }
+.sidebar__empty { margin: var(--space-4) var(--space-3); color: var(--ink-muted); }
+
+/* The preview card next to the list. JavaScript sets its position. */
+.peek {
+  position: fixed;
+  z-index: 30;
+  width: 300px;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(43 29 19 / 0.18);
+  pointer-events: none;
+  animation: peek-in 120ms ease-out;
+}
+.peek[hidden] { display: none; }
+.peek__stage { height: 150px; padding: var(--space-4); border-radius: var(--r-item); overflow: hidden; display: grid; zoom: 0.8; }
+.peek__summary { margin: var(--space-1) var(--space-1) var(--space-3); color: var(--ink); font-size: 15px; line-height: 22px; }
+@keyframes peek-in { from { opacity: 0; transform: translateX(-4px); } }
+
+/* Gallery: the same measures as the pages of curiouslymade.dev */
+.browse { max-width: 1160px; padding: var(--space-7) var(--space-6) 120px; }
+.intro { margin-bottom: var(--space-5); }
+.intro__title { font-size: clamp(40px, 8vw, 56px); line-height: 1.1; }
+.intro__lead { margin: var(--space-3) 0 0; color: var(--ink-muted); font-size: 19px; line-height: 30px; max-width: 56ch; }
+.intro__noscript { color: var(--terracotta-ink); }
+
+.group { padding-top: var(--space-5); }
+.group[hidden] { display: none; }
+.group__title { font-size: 30px; line-height: 36px; margin-bottom: var(--space-3); }
+.groups__empty { color: var(--ink-muted); }
+
+.tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--space-4);
+}
+.tile {
+  position: relative;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  transition: border-color 150ms ease-out, transform 150ms ease-out;
+}
+.tile[hidden] { display: none; }
+.tile:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.tile:has(.tile__link:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* The tile draws its example at 75% size, so wider examples (tabs, a navigation bar, a dialog) keep
+   their normal layout. 240px at 75% shows as 180px. */
+.tile__stage {
+  height: 240px;
+  zoom: 0.75;
+  padding: var(--space-4);
+  border-radius: var(--r-item);
+  overflow: hidden;
+  display: grid;
+  pointer-events: none;
+}
+.tile__name { padding: var(--space-2) var(--space-2) var(--space-1); font-size: 24px; line-height: 30px; }
+.tile__link { color: inherit; text-decoration: none; }
+.tile__link:focus-visible { outline: none; }
+/* The link covers the whole tile, so a click anywhere on the tile opens it. */
+.tile__link::after { content: ""; position: absolute; inset: 0; }
+
+/* Workspace */
+.work { padding: var(--space-7) var(--space-6) 120px; }
+.work > * { animation: work-in 180ms ease-out; }
+@keyframes work-in { from { opacity: 0; transform: translateY(6px); } }
+.work__head { margin-bottom: var(--space-5); }
+.work__title { font-size: clamp(40px, 8vw, 56px); line-height: 1.1; }
+.work__title:focus { outline: none; }
+.work__summary { margin: var(--space-2) 0 0; color: var(--ink-muted); font-size: 19px; line-height: 30px; }
+
+/* "Also called" and "Often confused with" */
+/* Both rows on one line when there is room. The note opens on a line of its own below them. */
+.words { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); margin-top: var(--space-4); }
+.words__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.words__label { flex: none; font-size: 15px; font-weight: 600; }
+/* The note floats under the tags, so opening it does not move the page. */
+.words__note { position: absolute; top: calc(100% + var(--space-2)); left: 0; z-index: 5; margin: 0; max-width: min(64ch, 100%); padding: var(--space-2) var(--space-3); border-radius: var(--r-control); background: var(--surface); border: 1px solid var(--line); box-shadow: 0 12px 32px rgb(43 29 19 / 0.16); font-size: 15px; line-height: 24px; animation: peek-in 120ms ease-out; }
+.words__note[hidden] { display: none; }
+.words__note:not([hidden]):has(.words__go) { display: flex; align-items: center; gap: var(--space-3); padding-right: var(--space-2); }
+.words__go { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 999px; background: var(--ground); color: var(--terracotta-ink); transition: background-color 150ms ease-out, transform 150ms ease-out; }
+.words__go:hover { background: var(--surface-hover); transform: translateX(2px); }
+.tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  font-size: 14px;
+  line-height: 28px;
+  color: var(--ink-muted);
+}
+.tag--button { height: 36px; padding: 0 14px; border: 1px solid var(--line); background: var(--ground); color: var(--ink); font: 500 14px/20px var(--font-sans); cursor: pointer; transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out; }
+.tag--button:hover { border-color: var(--line-strong); }
+.tag--button[aria-expanded="true"] { border-color: var(--heading-ink); background: var(--heading-ink); color: var(--ground); }
+
+.work__body { display: grid; gap: var(--space-5); align-items: start; }
+.work__stage { display: grid; gap: var(--space-4); min-width: 0; }
+.work__preview {
+  min-height: 360px;
+  padding: var(--space-7) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  display: grid;
+}
+.work__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+/* Preview, prompt and code: one box with three tabs, like the Tracks by(ear) switch. The prompt and
+   the code scroll inside the box, and the Copy button in the corner copies the open one. */
+.viewer { display: flex; flex-direction: column; min-height: 360px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
+.viewer__bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 6px; border-bottom: 1px solid var(--line); }
+.viewer__tabs { display: flex; gap: 2px; padding: 3px; border-radius: var(--r-card); background: var(--surface-sunken); }
+.viewer__tab { height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-muted); font: 500 14px/20px var(--font-sans); cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out; }
+.viewer__tab:hover { color: var(--ink); }
+.viewer__tab[aria-selected="true"] { background: var(--surface); color: var(--ink); outline: 1px solid var(--line); }
+.viewer__panel[hidden] { display: none; }
+.viewer__panel { flex: 1; min-height: 0; }
+.viewer__actions { gap: var(--space-2); margin-right: 2px; }
+.viewer__actions .btn[hidden] { display: none; }
+.btn--sm { height: 36px; padding: 0 var(--space-4); font-size: 15px; }
+.viewer .work__preview { min-height: 300px; border: 0; border-radius: 0; }
+.viewer .output { margin: 0; max-height: none; border-radius: 0; padding: var(--space-4); background: var(--ground); font-size: 13px; line-height: 21px; }
+
+/* The Customise column */
+.settings {
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.settings__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-2); padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5); border-bottom: 1px solid var(--line); }
+.settings__tools { display: flex; gap: 2px; }
+.settings__find { flex: 1 0 100%; margin-top: var(--space-3); }
+.settings__find[hidden] { display: none; }
+.settings__find-input { width: 100%; min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--ground); color: var(--ink); font-size: 16px; }
+.settings__find-input::placeholder { color: var(--ink-muted); }
+.settings .is-filtered { display: none; }
+.settings__none { margin: 0; padding: var(--space-5); color: var(--ink-muted); }
+.settings__none[hidden] { display: none; }
+.settings__heading { font-size: 30px; line-height: 36px; }
+.settings__section { padding: var(--space-4) var(--space-5) var(--space-5); }
+.settings__section + .settings__section { border-top: 1px solid var(--line); }
+.settings__section[hidden] { display: none; }
+.settings__title { margin: 0 0 var(--space-3); font-family: var(--font-sans); font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-muted); }
+/* Two columns. Words, choices and switches take the full width. Colours and sizes take half each. */
+.settings__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: end; }
+.settings__grid > .control--text,
+.settings__grid > .control--textarea,
+.settings__grid > .control--choice { grid-column: 1 / -1; }
+.settings__grid > .control--toggle { grid-column: 1 / -1; padding: var(--space-1) 0; }
+.settings__grid > .control--toggle + .control--toggle { margin-top: calc(-1 * var(--space-3)); }
+
+.output {
+  margin: 0;
+  padding: var(--space-3);
+  max-height: 360px;
+  overflow: auto;
+  background: var(--surface-sunken);
+  border-radius: var(--r-control);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The prompt: the words that the Customise options set are marked. The note at the top is CSS
+   content, so Copy prompt (which copies the text) leaves it out. */
+.prompt-mark {
+  color: inherit; border-radius: 3px; padding: 0 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: color-mix(in srgb, var(--terracotta) 20%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--terracotta) 40%, transparent);
+}
+#panel-prompt::before {
+  content: "Highlighted words change with your Customise options. Point to one to see which option.";
+  display: block; margin-bottom: var(--space-3); color: var(--ink-muted); font-family: var(--font-sans); font-size: 13px;
+}
+
+/* The search window (Ctrl F): a search bar in the middle of the window. The results open below
+   it, so the bar does not move while the visitor types. */
+.modal.finder { width: min(600px, calc(100vw - 32px)); inset: calc(50dvh - 31px) 0 auto; margin: 0 auto; padding: 0; overflow: hidden; }
+.modal.finder.finder--bar { border-radius: var(--radius-pill); }
+.modal.finder:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.finder__field { position: relative; }
+.finder__icon { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); display: flex; color: var(--ink-muted); pointer-events: none; }
+.finder__input { width: 100%; height: 60px; padding: 0 24px 0 54px; border: 0; background: transparent; color: var(--ink); font-size: 18px; outline: none; }
+.finder__input::placeholder { color: var(--ink-muted); }
+.finder:not(.finder--bar) .finder__field { border-bottom: 1px solid var(--line); }
+.finder__hint { margin: 0; padding: var(--space-4) 22px; color: var(--ink-muted); font-size: 15px; line-height: 22px; }
+.finder__hint[hidden] { display: none; }
+.finder__list { list-style: none; margin: 0; padding: var(--space-2); max-height: min(440px, calc(50dvh - 64px)); overflow-y: auto; }
+.finder__list:empty { display: none; }
+.finder__option { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-3); padding: 10px 12px; border-radius: var(--r-item); cursor: pointer; }
+.finder__option[aria-selected="true"] { background: var(--surface-hover); }
+.finder__name { font-weight: 600; }
+.finder__group { color: var(--ink-muted); font-size: 13px; }
+.finder__summary { grid-column: 1 / -1; color: var(--ink-muted); font-size: 14px; line-height: 20px; }
+
+/* Notice */
+.notice { margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--r-control); background: color-mix(in srgb, var(--terracotta) 14%, var(--surface)); }
+.notice__title { margin: 0; font-weight: 600; }
+.notice__list { margin: var(--space-1) 0 0; padding-left: var(--space-5); font-size: 15px; line-height: 24px; }
+
+/* Editor controls */
+/* position: relative keeps the hidden radio buttons and checkboxes inside their control, so they
+   do not stretch the page beyond the scroll box. */
+.control { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.control[hidden] { display: none; }
+.control__label { font-size: 14px; font-weight: 600; line-height: 20px; padding: 0; }
+/* The "i" button next to a label, and the bubble with the help text. */
+.control__head { display: flex; align-items: center; gap: 2px; min-width: 0; }
+/* A legend is not a grid item, so the gap of the fieldset does not reach it. */
+.control__set > legend { display: flex; align-items: center; gap: 2px; margin-bottom: 8px; }
+.control__info {
+  display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; margin: -2px 0;
+  padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-muted); cursor: pointer;
+}
+.control__info:hover, .control__info[aria-expanded="true"] { color: var(--ink); background: var(--line); }
+.control__info:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.info-bubble {
+  position: fixed; inset: auto; margin: 0; z-index: 30; padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line); border-radius: var(--r-control); background: var(--surface); color: var(--ink);
+  box-shadow: 0 12px 32px rgb(43 29 19 / 0.16); font-size: 14px; font-weight: 400; line-height: 21px;
+}
+.info-bubble[hidden] { display: none; }
+.info-bubble a { color: var(--terracotta-ink); text-underline-offset: 3px; }
+/* A switch with help: the words, the "i" button, then the switch at the right end. */
+.control--toggle.control--has-help { display: flex; align-items: center; gap: 2px; }
+.control--toggle.control--has-help .switch { display: contents; }
+.control--toggle.control--has-help .switch__text { cursor: pointer; }
+.control--toggle.control--has-help .switch__track { order: 3; margin-left: auto; cursor: pointer; }
+.control--toggle.control--has-help .control__info { order: 2; }
+/* An icon choice: a grid of square icon buttons. */
+.segmented.segmented--icons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 320px; }
+/* "None" has no icon, so it takes a row of its own above the two rows of five icons. */
+.segmented--icons .segmented__label:not(:has(svg)) { grid-column: 1 / -1; justify-self: start; padding: 0 var(--space-4); border-radius: var(--radius-pill); height: 36px; }
+.segmented--icons .segmented__label { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 var(--space-2); border-radius: var(--r-item); }
+.control__set { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 6px; }
+.control__input {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 16px;
+}
+.control__input:hover { border-color: var(--line-strong); }
+textarea.control__input { resize: vertical; line-height: 24px; }
+/* A one-line option wraps and grows with its text, so long text stays in view. */
+textarea.control__input--grow { display: block; resize: none; overflow: hidden; field-sizing: content; min-height: 44px; padding-top: 9px; padding-bottom: 9px; }
+.control__row { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; }
+.control__swatch {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--ground);
+  cursor: pointer;
+}
+.control__swatch::-webkit-color-swatch-wrapper { padding: 0; }
+.control__swatch::-webkit-color-swatch { border: 0; border-radius: 6px; }
+.control__swatch::-moz-color-swatch { border: 0; border-radius: 6px; }
+.control__hex { font-family: var(--font-mono); font-size: 14px; min-width: 0; }
+.control__range { flex: 1; min-width: 0; accent-color: var(--terracotta); }
+.control__output { min-width: 4ch; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+
+/* Choices: a row of pills, the same as the chips in Tracks by(ear). The chosen pill is filled. */
+.segmented { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.segmented__input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.segmented__label {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--ground);
+  color: var(--ink);
+  font: 500 14px/20px var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+}
+.segmented__label:hover { border-color: var(--line-strong); }
+.segmented__input:checked + .segmented__label { border-color: var(--heading-ink); background: var(--heading-ink); color: var(--ground); }
+.segmented__input:focus-visible + .segmented__label { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* Toggle switch */
+.switch__input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 32px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.switch__track {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+  transition: background-color 150ms ease-out;
+}
+.switch__track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(43 29 19 / 0.3);
+  transition: transform 150ms ease-out;
+}
+.switch__input:checked + .switch .switch__track { background: var(--terracotta); }
+.switch__input:checked + .switch .switch__track::after { transform: translateX(18px); }
+.switch__input:focus-visible + .switch .switch__track { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* The theme window, the same as the order window in Echoform and the windows in Tracks by(ear) */
+.modal { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: var(--space-6); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); }
+.modal[open] { animation: modal-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes modal-in { from { opacity: 0; transform: scale(0.97); } }
+.modal::backdrop { background: rgba(43, 29, 19, 0.28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+:root[data-theme="night"] .modal::backdrop { background: rgba(10, 6, 3, 0.5); }
+.modal__title { font-size: 32px; line-height: 40px; padding-right: 44px; }
+.modal__close { position: absolute; top: var(--space-4); right: var(--space-4); display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out; }
+.modal__close:hover { background: var(--surface-hover); color: var(--ink); }
+.modal__lead { margin: var(--space-1) 0 var(--space-4); font-size: 16px; line-height: 24px; color: var(--ink-muted); }
+.modal__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-5); }
+
+.theme-modal { width: min(760px, calc(100vw - 32px)); }
+.theme-modal__samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-bottom: var(--space-5); }
+.theme-modal__sample { height: 150px; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--r-item); overflow: hidden; display: grid; zoom: 0.8; }
+.theme-modal__settings .settings__grid { gap: var(--space-4) var(--space-5); }
+.theme-modal { padding-bottom: 0; }
+.theme-modal .settings__section { padding: 0; }
+.theme-modal__presets { margin-bottom: var(--space-5); }
+/* The Copy buttons stay at the bottom of the window while the settings scroll. */
+.theme-modal .modal__actions { position: sticky; bottom: 0; z-index: 1; margin-top: var(--space-5); padding: var(--space-4) 0 var(--space-5); border-top: 1px solid var(--line); background: var(--surface); }
+
+/* The Theme button: a terracotta circle, the same as the Record button in Echoform */
+.dock__btn--primary { width: 64px; }
+.dock__btn--primary:hover { background: transparent; }
+.dock__btn--primary .dock__icon { width: 44px; height: 44px; border-radius: 50%; background: var(--terracotta); color: var(--on-terracotta); transition: background-color 150ms ease-out; }
+.dock__btn--primary:hover .dock__icon { background: var(--terracotta-hover); }
+.dock__btn--primary .dock__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The dock: Previous and Next, the group buttons and their menus */
+.dock {
+  bottom: var(--space-5);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: 0 12px 32px rgb(43 29 19 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+:root[data-theme="night"] .dock { box-shadow: 0 12px 32px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.06); }
+.dock__icon { align-items: center; justify-content: center; width: 28px; height: 28px; }
+.dock__icon svg { width: 20px; height: 20px; }
+.dock__btn:disabled { opacity: 0.45; cursor: default; }
+.dock__btn:disabled:hover { background: transparent; color: var(--ink-muted); }
+.dock__btn--current { color: var(--terracotta-ink); }
+.dock__btn[aria-expanded="true"] { background: var(--surface-hover); color: var(--ink); }
+.dock__sep { align-self: stretch; width: 1px; margin: 10px 2px; background: var(--line); }
+
+.dock-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: 240px;
+  max-height: min(60dvh, 480px);
+  overflow-y: auto;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 12px 32px rgb(43 29 19 / 0.18);
+}
+.dock-menu__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.dock-menu__item { display: flex; align-items: center; min-height: 40px; padding: 0 var(--space-2); border-radius: var(--r-item); color: var(--ink); text-decoration: none; }
+.dock-menu__item:hover { background: var(--surface-hover); }
+.dock-menu__item[aria-current="page"] { color: var(--heading-ink); font-weight: 600; background: var(--surface-hover); }
+
+@media (min-width: 960px) {
+  /* Preview on the left, settings on the right. The workspace fills the screen, and the page does not
+     scroll: the Customise column, the prompt and the code each scroll inside their own box. The boxes
+     end above the dock, so the dock covers nothing. */
+  .work__body { grid-template-columns: minmax(0, 1fr) 360px; }
+  body.workspace-open { padding-bottom: 0; }
+  body.workspace-open .work { height: 100dvh; display: flex; flex-direction: column; padding-bottom: 0; }
+  .work__head { flex: none; }
+  .work__body { flex: 1; min-height: 0; margin-bottom: 104px; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .work__stage { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+  .viewer { flex: 1; }
+  /* Only the options scroll. The head with Customise, the search and Reset stays above them. */
+  .settings { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+  .settings__head { flex: none; }
+  .settings__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+}
+
+@media (min-width: 1280px) {
+  .work__body { grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: var(--space-6); }
+}
+
+@media (min-width: 1600px) {
+  .work { padding-right: var(--space-7); }
+}
+
+@media (min-width: 900px) {
+  /* Centre the dock over the main area, not over the list. */
+  .dock { left: calc(50% + 128px); }
+
+  /* The folded list: a rail of icons. */
+  :root[data-sidebar="folded"] .shell { grid-template-columns: 64px minmax(0, 1fr); }
+  :root[data-sidebar="folded"] .dock { left: calc(50% + 32px); }
+  :root[data-sidebar="folded"] .sidebar__bar { flex-direction: column; padding: var(--space-5) 0 var(--space-2); }
+  :root[data-sidebar="folded"] .sidebar__search,
+  :root[data-sidebar="folded"] .sidebar__group,
+  :root[data-sidebar="folded"] .sidebar__empty { display: none; }
+  :root[data-sidebar="folded"] .sidebar__rail-search { display: inline-flex; }
+  :root[data-sidebar="folded"] .sidebar__scroll { padding: 0 var(--space-2); }
+  :root[data-sidebar="folded"] .sidebar__top { border-bottom: 0; justify-items: center; }
+  :root[data-sidebar="folded"] .sidebar__item { justify-content: center; width: 44px; padding: 0; }
+  :root[data-sidebar="folded"] .sidebar__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+@media (max-width: 899px) {
+  /* On a tablet or a phone, the list goes across the top of the screen: the search, then a strip of names. */
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .sidebar__bar { padding: var(--space-3) 132px var(--space-2) var(--space-4); }
+  .sidebar__collapse, .sidebar__rail-search { display: none; }
+  .sidebar__scroll { display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-3) var(--space-2); overflow-x: auto; overflow-y: hidden; }
+  .sidebar__top, .sidebar__group, .sidebar__list { display: contents; }
+  .sidebar__title { display: none; }
+  .sidebar__list li { flex: none; }
+  .sidebar__item { flex: none; white-space: nowrap; }
+  /* The words stay for screen readers. */
+  .sidebar__item--home .sidebar__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The gallery button stays at the left end of the strip. */
+  .sidebar__scroll { padding-left: 0; }
+  .sidebar__item--home { position: sticky; left: 0; z-index: 1; padding-left: var(--space-4); border-radius: 0 var(--r-item) var(--r-item) 0; background: var(--ground); box-shadow: 8px 0 8px -4px var(--ground); }
+  .sidebar__item--home[aria-current="page"] { background: var(--surface); }
+  .sidebar__empty { margin: 0 var(--space-3); white-space: nowrap; }
+  .browse { padding: var(--space-5) var(--space-4) 120px; }
+  .work { padding: var(--space-5) var(--space-4) 120px; }
+  .work__preview { min-height: 240px; padding: var(--space-5) var(--space-4); }
+}
+
+/* On a phone, the theme window comes up from the bottom, as in Echoform. */
+@media (max-width: 700px) {
+  .modal, .theme-modal { width: 100%; max-width: 100%; margin: auto 0 0; padding: var(--space-5); border-width: 1px 0 0; border-radius: 16px 16px 0 0; }
+  .theme-modal { padding-bottom: 0; }
+  .theme-modal__samples { grid-template-columns: minmax(0, 1fr); }
+  .theme-modal__sample { height: 120px; }
+  .theme-modal__sample:nth-child(n + 2) { display: none; }
+}
+
+/* On a phone, the dock has no room for the group buttons. The strip at the top does the same job. */
+@media (max-width: 599px) {
+  .dock__btn--group, .dock__sep { display: none; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .tile__stage { height: 220px; padding: var(--space-3); zoom: 0.6; }
+  .tile__name { font-size: 19px; line-height: 24px; }
+  .settings__head, .settings__section { padding-left: var(--space-4); padding-right: var(--space-4); }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Whatsit",
+  "shortName": "Whatsit",
+  "title": "Whatsit \u00b7 curiouslymade.dev",
+  "description": "The real names for the bits of a web page. Change the design, then copy the code or a prompt for your AI tool.",
+  "url": "https://whatsit.curiouslymade.dev/",
+  "hub": "https://curiouslymade.dev/",
+  "repo": "https://github.com/curiouslymade/whatsit",
+  "sourceLink": false,
+  "indexed": false,
+  "themeColor": "#3b2244",
+  "backgroundColor": "#ebe3d5",
+  "services": {
+    "connect": [],
+    "img": [],
+    "media": []
+  },
+  "permissionsAllow": [],
+  "hstsPreload": false
+}
