@@ -28,7 +28,10 @@ const behaviourOf = (entry) => entry.behaviour && behaviours[`../behaviours/${en
 const sourceOf = (entry) => entry.behaviour && behaviourSources[`../behaviours/${entry.behaviour}.js`];
 
 // Styles for the inside of each example: centre the component on the stage.
-const STAGE_CSS = ':host { display: block; } .stage { display: grid; justify-items: center; align-items: center; min-height: 100%; }';
+const STAGE_CSS = ':host { display: block; } .stage { display: grid; justify-items: center; align-items: center; min-height: 100%; }'
+  // The "Show again" button, for the preview only: it brings back an example that the visitor closed.
+  + ' .stage-again { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid; border-radius: 999px; background: transparent; font: 500 15px/20px system-ui, sans-serif; cursor: pointer; }'
+  + ' .stage-again[hidden] { display: none; } .stage-again:focus-visible { outline: 2px solid; outline-offset: 2px; }';
 
 // The components that show the theme in the theme view.
 const THEME_SAMPLES = ['button', 'text-field', 'select'];
@@ -41,6 +44,7 @@ const ICONS = {
   prev: '<path d="m15 18-6-6 6-6"/>',
   next: '<path d="m9 18 6-6-6-6"/>',
   close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  again: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   Actions: '<path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/>',
   Inputs: '<path d="M5 4h1a3 3 0 0 1 3 3 3 3 0 0 1 3-3h1"/><path d="M13 20h-1a3 3 0 0 1-3-3 3 3 0 0 1-3 3H5"/><path d="M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1"/><path d="M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7"/><path d="M9 7v10"/>',
   Content: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>',
@@ -112,8 +116,34 @@ export function initGallery(doc = document, win = window) {
     if (live) {
       stage.controller = new AbortController();
       behaviourOf(entry)?.setup(stage.shadow, stage.controller.signal);
+      watchClosed(stage, t, () => paint(stage, entry, t, true));
     }
     return { s, rendered };
+  }
+
+  // When the visitor closes an example, for example an alert or a banner, the preview is empty.
+  // A "Show again" button then draws the example again. It is part of the page, not the copied code.
+  function watchClosed(stage, t, redraw) {
+    const box = stage.shadow.querySelector('.stage');
+    const again = el(doc, 'button', { class: 'stage-again', type: 'button', hidden: true });
+    again.innerHTML = `${svg(ICONS.again, 18)}<span>Show again</span>`;
+    again.style.color = t.text;
+    again.style.borderColor = t.border;
+    again.addEventListener('click', () => {
+      redraw();
+      stage.shadow.querySelector('.stage button:not(.stage-again)')?.focus();
+    });
+    box.append(again);
+    const check = () => {
+      const closed = [...box.children].every((child) => child === again || child.hidden);
+      if (closed === !again.hidden) return;
+      again.hidden = !closed;
+      // The close button had the focus, and it is now hidden. Give the focus to Show again.
+      if (closed) again.focus({ preventScroll: true });
+    };
+    const observer = new MutationObserver(check);
+    observer.observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+    stage.controller.signal.addEventListener('abort', () => observer.disconnect());
   }
 
   // ---------- Gallery ----------

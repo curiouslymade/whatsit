@@ -36,14 +36,24 @@ export const TONE_OPTIONS = [
 export const TONE_ICON = { info: 'fbInfo', success: 'fbSuccess', warning: 'fbWarning', error: 'fbError' };
 export const TONE_WORDS = { info: 'information', success: 'success', warning: 'warning', error: 'error' };
 
-// The colour of each tone, from the theme. The theme has no warning colour, so warning is a warm
-// mix of the error and success colours (a dark amber in light themes). It passes 4.5:1 on the
-// surface colour in every colour set.
+// The colour of each tone, from the theme. The theme has no warning colour, so warning is amber:
+// darker on a light surface and lighter on a dark surface, just enough to pass 4.5:1 on it.
+const AMBER = '#e89a1c';
+export function warningColour(surface) {
+  const dark = contrast('#ffffff', surface) > contrast('#000000', surface);
+  const towards = dark ? '#ffffff' : '#000000';
+  for (let k = 0; k <= 1; k += 0.02) {
+    const colour = mixHex(towards, AMBER, k);
+    if (contrast(colour, surface) >= 4.5) return colour;
+  }
+  return towards;
+}
+
 export function toneColour(tone, t) {
   return {
     info: t.link,
     success: t.success,
-    warning: mixHex(t.error, t.success, 0.6),
+    warning: warningColour(t.surface),
     error: t.error,
   }[tone];
 }
