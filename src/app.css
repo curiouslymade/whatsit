@@ -613,9 +613,17 @@ textarea.control__input--grow { display: block; resize: none; overflow: hidden; 
   .theme-modal__sample:nth-child(n + 2) { display: none; }
 }
 
-/* On a phone, the dock has no room for the group buttons. The strip at the top does the same job. */
-@media (max-width: 599px) {
+/* The dock with all its group buttons is about 850px wide. Where it does not fit, the group buttons
+   go: the strip at the top (below 900px) or the list on the left (from 900px) does the same job.
+   With the list open, the space for the dock is the width less 256px. Folded, it is less 64px. */
+@media (max-width: 959px) {
   .dock__btn--group, .dock__sep { display: none; }
+}
+@media (min-width: 960px) and (max-width: 1139px) {
+  :root:not([data-sidebar="folded"]) .dock__btn--group, :root:not([data-sidebar="folded"]) .dock__sep { display: none; }
+}
+
+@media (max-width: 599px) {
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
   .tile__stage { height: 220px; padding: var(--space-3); zoom: 0.6; }
   .tile__name { font-size: 19px; line-height: 24px; }
